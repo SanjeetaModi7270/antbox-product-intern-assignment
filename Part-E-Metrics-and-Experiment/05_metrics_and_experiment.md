@@ -123,7 +123,7 @@ The UiPath Data Fabric `Purchase_Orders` entity currently contains **7 sample pu
 
 The screenshot below shows the sample purchase-order records available in UiPath Data Fabric.
 
-![UiPath Data Fabric Purchase Orders Dataset](assets/07_purchase_orders_dataset.png)
+![UiPath Data Fabric Purchase Orders Dataset](screenshots/07_purchase_orders_dataset.png)
 
 ## 8. What Has Not Been Completed
 
