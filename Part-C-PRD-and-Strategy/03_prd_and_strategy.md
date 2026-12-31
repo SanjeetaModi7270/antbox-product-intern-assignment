@@ -1,194 +1,160 @@
-# Part C: Product Requirements and Strategy
+# 03 – PRD and Strategy
 
-## 1. Target Segment and Job-to-Be-Done
+## 1. Product Overview
 
-### Target Segment
+**Working product name:** InvoiceTrust AI
 
-Small and medium-sized businesses (SMBs) with finance and operations managers who regularly handle vendor invoices, expense records, tax amounts, and payment-related information.
+**Product concept:** An AI-assisted invoice review workspace for small and medium-sized businesses. It extracts key invoice information, shows where each value came from, flags uncertainty or inconsistencies, and keeps a human in control of approval.
 
-These users often need to check whether information extracted from invoices is correct before approving or recording expenses. Incorrect amounts, missing categories, and duplicate records can create extra work and reduce trust in AI-powered finance tools.
+**Problem to solve**
 
-### Primary User Persona
+Invoice information is often spread across email attachments, messaging apps, downloads and paper records. Reviewing invoices can involve manually finding documents, entering details, checking totals and resolving missing or incorrect information. An AI tool can reduce repetitive work, but a confident-looking mistake can make users recheck every field and stop trusting the system.
 
-**Role:** SMB Finance and Operations Manager
+**Product principle:** Automate extraction, not accountability. The system should make it easy to verify important information and should never silently make an irreversible financial decision.
 
-**Responsibilities:**
-- Reviewing vendor invoices and expense documents.
-- Checking invoice dates, supplier names, tax amounts, and totals.
-- Identifying duplicate or incorrectly categorized expenses.
-- Correcting inaccurate information before approval.
-- Maintaining reliable financial records.
+The Part A survey is exploratory evidence, not a representative study of SMB finance managers: 21 people responded, and most were students. In that sample, 12 respondents reported difficulty finding old documents, 11 reported missing or incomplete information, and 13 selected privacy/security as a concern. 20 of 21 preferred human review always or for important transactions. These findings suggest useful design questions to test with the target segment; they do not prove that all SMB finance teams share these needs.
 
-### Core Problem
+The Part B tests also inform the direction. In the Dext test, the invoice-level net and tax values did not initially match the sample invoice and a validation warning appeared; extracting line items exposed more detail but still required review. In Zoho Expense, the Drag Receipts workflow created an expense from the receipt, while the standard Add Expense path involved manual entry. These tests suggest that extraction can save effort, but the product must make discrepancies visible and support review.
 
-AI-powered expense tools can reduce manual data entry, but users still need to verify important information. When extracted values are incorrect, unclear, or accompanied by warnings without sufficient explanation, users may lose confidence in the system.
+## 2. Target Segment and Job-to-Be-Done
 
-### Job-to-Be-Done
+### Primary target segment
 
-"When I receive a vendor invoice, I want an AI assistant to extract the important information, show me the evidence behind each value, and highlight anything uncertain or inconsistent, so that I can review and process invoices faster without risking incorrect financial records."
+Finance and Operations Managers in small and medium-sized businesses who regularly receive and review vendor invoices, and who need to check invoice details before recording or approving them.
 
-### Product Goal
+**Initial use case:** Reviewing a newly received vendor invoice containing a vendor name, invoice number, dates, line items, subtotal, tax and total.
 
-Build a trustworthy AI invoice-review assistant that combines automated extraction with transparent evidence, clear warnings, and human approval.
+**Not the initial target:** Every business function, personal expense tracking, full accounting, or automatic payment processing.
 
----
+### Job-to-Be-Done (JTBD)
 
-## 2. Sprint Scope: Three Features for a Four-Week Sprint
+“When I receive a vendor invoice, I want the key details extracted and the uncertain or inconsistent fields clearly highlighted, so I can verify the invoice quickly and make a confident approval decision without manually rechecking every field.”
 
-The first release will focus on three features that two engineers can build within four weeks.
+### User needs
 
-### Feature 1: Evidence-Backed Invoice Extraction
+- Reduce repetitive typing and document searching.
+- See the source evidence behind extracted values.
+- Know which fields are uncertain, missing or inconsistent.
+- Correct AI output without losing control of the final decision.
+- See a record of what the AI suggested and what a person changed.
 
-**Description:**
+## 3. Four-Week Sprint Scope: Three Features
 
-The system extracts important invoice fields, including:
-- Supplier name
-- Invoice number
-- Invoice date
-- Due date
-- Purchase order number
-- Subtotal
-- Tax amount
-- Grand total
+The sprint is limited to three core features that one AI Engineer and one Full-Stack Engineer can reasonably prototype and validate in four weeks.
 
-Each extracted value should be connected to the relevant information in the original invoice.
+### Feature 1 – Invoice extraction with evidence
 
-**User benefit:**
+**What it does**
+- Accepts an uploaded invoice.
+- Extracts vendor name, invoice number, invoice date, due date, line-item descriptions, quantities, subtotal, tax and total.
+- Shows the relevant invoice text or page/field evidence alongside each extracted value.
+- Marks fields as extracted, missing or unreadable.
 
-Users can compare extracted information with the source document instead of blindly trusting the AI.
+**Why it is in scope**
 
-**Priority:** High
+The survey responses indicate document-finding and missing-information pain points in this exploratory sample. The competitor tests showed that automated receipt/invoice capture can populate expense details, but extracted values still need verification.
 
-### Feature 2: Confidence and Mismatch Alerts
+**Sprint boundary**
 
-**Description:**
+Support a limited set of common digital invoice formats for the prototype. Do not promise perfect extraction for every layout or language.
 
-The system identifies fields that are unclear or potentially incorrect. It also checks whether important amounts are consistent.
+### Feature 2 – Confidence and discrepancy review
 
-Examples:
-- Tax amount does not match the invoice.
-- Subtotal plus tax does not equal the grand total.
-- Invoice number is difficult to read.
-- The same invoice may already exist.
+**What it does**
+- Highlights low-confidence or unreadable fields.
+- Checks basic arithmetic consistency, such as whether subtotal plus tax equals the stated total.
+- Flags missing required details and conflicting values.
+- Explains why a field or invoice needs review, rather than presenting an unexplained confidence score.
+- Prevents a flagged invoice from appearing ready for automatic approval.
 
-The system should clearly distinguish between a confirmed error and a possible issue.
+**Why it is in scope**
 
-**User benefit:**
+The Dext test exposed a mismatch between the sample invoice's expected subtotal/tax split and the initial extracted invoice-level values, along with a validation warning. This is the type of issue the product should make visible instead of hiding behind a confident-looking result.
 
-Users can focus their attention on fields that need verification instead of checking every field manually.
+**Sprint boundary**
 
-**Priority:** High
+Use transparent, understandable checks for the prototype. Do not build a complex fraud-detection or anomaly-prediction system in this sprint.
 
-### Feature 3: Human Review and Audit Trail
+### Feature 3 – Human correction, approval and audit trail
 
-**Description:**
+**What it does**
+- Lets a reviewer edit extracted fields.
+- Allows the reviewer to mark an invoice as reviewed or send it back for clarification.
+- Requires explicit human confirmation before approval.
+- Records the original AI suggestion, the corrected value, the reviewer action and the time of the change.
+- Shows a simple audit timeline.
 
-Users can:
-- Correct extracted invoice values.
-- Confirm or reject AI suggestions.
-- Review the original and corrected values.
-- See who made a change and when it happened.
+**Why it is in scope**
 
-The system records corrections in an activity history.
+In the survey sample, 20 of 21 respondents preferred human review either always or for important transactions. This is exploratory evidence, but it supports testing a human-in-control workflow. The Zoho test also showed a history of receipt upload, expense creation and later update, making activity visibility a useful product reference.
 
-**User benefit:**
+**Sprint boundary**
 
-Users remain in control of financial information, and every correction is traceable.
+Approval in the prototype means an internal review status only. It does not trigger a real payment or submit data to an accounting system.
 
-**Priority:** High
+## 4. Anti-Roadmap: Four Features Deliberately Cut
 
-### Four-Week Implementation Plan
-
-| Week | Engineering focus | Expected outcome |
-|---|---|---|
-| Week 1 | Invoice upload and basic field extraction | Invoice information is extracted |
-| Week 2 | Evidence display and confidence checks | Users can verify values and identify uncertain fields |
-| Week 3 | Mismatch alerts and manual corrections | Users can review and correct issues |
-| Week 4 | Audit history, testing, and usability improvements | A working invoice-review MVP |
-
----
-
-## 3. Anti-Roadmap: Four Features We Will Not Build Now
-
-The following features are intentionally excluded from the first release.
-
-| Feature not included | Reason for cutting it |
+| Feature not built in this sprint | Why it is cut |
 |---|---|
-| Automatic invoice payments | Financial actions carry significant risk. Payment automation should only be considered after reliable verification and approval controls are established. |
-| Full accounting software integrations | Multiple integrations would increase engineering effort and are not necessary to validate the core invoice-review experience. |
-| Advanced conversational AI chatbot | A chatbot is not essential to solving the immediate problem of invoice extraction and verification. |
-| Predictive cash-flow dashboard | This is a separate product capability and does not directly address the trust problems in invoice processing. |
+| Automatic vendor payments | High financial and operational risk. A mistaken extraction or approval could cause an irreversible loss. Human confirmation must remain mandatory. |
+| Full ERP/accounting integrations | Integration work would consume a large part of the four-week capacity and introduce permissions, mapping and reliability dependencies before the core trust workflow is validated. |
+| Advanced analytics and forecasting dashboard | Useful later, but it does not directly solve the first-use invoice review and trust problem. The sprint should validate the core workflow first. |
+| Multi-language and every-invoice-layout support | Broad format coverage increases engineering and testing effort. Start with a narrow set of common digital invoices, measure failure cases and expand based on evidence. |
 
-**Reasoning:**
+## 5. AI Failure Matrix
 
-The first release should solve one important problem well: helping finance users verify AI-extracted invoice information. Adding unrelated features would increase complexity and delay the validation of the core product.
+The product must handle the four required situations explicitly. The messages below are proposed UI microcopy for the prototype.
 
----
-
-## 4. AI Failure Matrix
-
-The product must respond safely and transparently when the AI is uncertain, encounters conflicting information, or receives a correction from the user.
-
-| Situation | UX pattern | Exact microcopy | Fallback | Feedback signal |
+| Situation | UX pattern | Exact microcopy shown to the user | Fallback | Feedback signal captured |
 |---|---|---|---|---|
-| Low confidence or unclear input | Highlight the uncertain field and show the original invoice area for review. | "We couldn't read this value clearly. Please check the highlighted section of the invoice." | Ask the user to enter or confirm the value manually. Do not automatically approve the field. | Percentage of uncertain fields corrected or confirmed by users. |
-| Conflicting sources | Display both values side by side and explain the mismatch. | "These values do not match. The invoice shows ₹8,555, but the extracted record shows ₹8,550. Please review before continuing." | Pause approval of the affected record until the user resolves the conflict. | Number of conflicts resolved and percentage of users accepting each suggested value. |
-| User overrides the AI | Allow manual editing and show the correction in the activity history. | "Your correction has been saved. The original AI-extracted value is available in the history." | Save the user's value and preserve the original AI value for traceability. | Override rate and frequency of repeated corrections to the same field. |
-| High-stakes action that cannot be undone | Require an explicit confirmation step with a clear summary of the action. | "This action may affect a financial record and cannot be easily undone. Please verify the details before confirming." | Do not perform the action automatically. Require authorized human approval. | Confirmation rate, cancellation rate, and number of actions stopped before completion. |
+| **1. Low confidence or unclear input** – for example, the invoice scan is half unreadable | Highlight the affected field, show the source area, and label it “Needs review”. Do not silently fill or guess the value. | **“We couldn’t read this field clearly. Please check the highlighted area and enter the correct value before continuing.”** | Keep the field blank or retain the raw extracted suggestion as unconfirmed. Let the user re-upload a clearer file or enter the value manually. Do not allow approval while a required field remains unresolved. | Field-level confidence/status, whether the user corrected it, whether a clearer file was uploaded, and the time taken to resolve it. |
+| **2. Sources conflict** – for example, two policy versions give different refund windows, or invoice values disagree | Display both values side by side with their source labels and dates, and ask the reviewer to choose or resolve the conflict. | **“We found conflicting information. Source A shows [value A], while Source B shows [value B]. Please verify which source is correct.”** | Do not choose a source automatically. Keep the item in “Needs review” and allow the user to open both sources or request clarification. | Conflict type, sources involved, selected value/source, whether the user escalated it, and the final resolution. |
+| **3. User overrides the AI** – for example, the reviewer rejects the suggested result | Make editing straightforward. Preserve the original suggestion and record the corrected value as a human override. Optionally ask for a reason without blocking a simple correction. | **“You changed the AI suggestion. Your correction will be used for this invoice and recorded in the review history.”** | Accept the user's value as the reviewed value. Keep the original AI output in the audit trail; do not silently overwrite the history or argue with the reviewer. | Original suggestion, corrected value, field changed, optional reason, reviewer action and timestamp. |
+| **4. High-stakes action that can’t be undone** – for example, paying an invoice above $1,000 or issuing a refund | Show a clear confirmation step with the amount and destination/action. Require an authorised human to confirm. In this sprint, do not connect to payment execution. | **“This action has a financial impact and cannot be automatically completed. Please verify the details and confirm with an authorised reviewer.”** | Keep the action blocked until an authorised person confirms it. If confirmation is unavailable, save the invoice as pending review; never auto-pay or auto-approve. | Action attempted, amount/value, risk reason, reviewer identity/role, confirmation or rejection, and timestamp. |
 
-### Design Principles for AI Failure Handling
+### Trust rules that apply across all four situations
 
-1. **Transparency:** Show users what the AI extracted and where the information came from.
-2. **Human control:** Allow users to review and correct important values.
-3. **No silent failures:** Clearly communicate uncertainty, mismatches, and possible duplicates.
-4. **Traceability:** Keep a record of AI suggestions and user corrections.
-5. **Safe defaults:** Never allow uncertain information to trigger an irreversible financial action automatically.
+1. Never present an uncertain value as verified.
+2. Show evidence for important extracted fields.
+3. Keep the original AI suggestion when a person makes a correction.
+4. Require human confirmation for financial approval; the prototype does not execute payments.
+5. Make review status visible: **Ready for review**, **Needs review**, **Corrected**, or **Approved by reviewer**.
+
+## 6. Product Strategy and Sprint Validation
+
+### Product strategy
+
+Start with a narrow invoice-review workflow rather than attempting to automate the entire finance function. The first release should demonstrate three things:
+
+1. The AI can reduce repetitive data entry.
+2. The reviewer can quickly identify what needs checking and why.
+3. The reviewer remains in control, and every correction or approval is traceable.
+
+### Proposed four-week plan
+
+| Week | Focus | Expected output |
+|---|---|---|
+| Week 1 | Define invoice fields, upload flow and evidence display; prepare representative test invoices | Working upload and initial extraction flow |
+| Week 2 | Add field status, basic validation and discrepancy detection | High-confidence and needs-review states |
+| Week 3 | Add editing, human approval and audit history | End-to-end review and correction workflow |
+| Week 4 | Test the prototype, fix the most serious usability issues and prepare the demo | Clickable prototype with documented limitations |
+
+### Risks and mitigations
+
+- **Poor scan quality:** show unreadable fields and ask for a clearer upload or manual correction.
+- **Incorrect extraction:** show evidence and run consistency checks; do not imply that extraction is guaranteed correct.
+- **Over-reliance on AI:** require human review before approval and block automatic payment.
+- **Insufficient target-user evidence:** treat the current survey as exploratory and validate the workflow with actual SMB finance/operations reviewers before making broad claims.
+
+### Definition of sprint success
+
+The sprint is successful if a reviewer can upload a sample invoice, inspect extracted fields with evidence, identify a low-confidence or conflicting value, correct it, approve the reviewed record and see the actions in an audit trail. This is a prototype acceptance criterion, not a claim that the product has already improved real-world retention or accuracy.
+
+## 7. Evidence and Limitations
+
+- Part A survey: 21 responses. The sample is predominantly students, with only a small number of working professionals/business respondents. Findings are exploratory and should not be presented as representative of SMB Finance and Operations Managers.
+- Part B competitor testing: Dext and Zoho Expense were tested using the same fictional sample invoice. The observations describe those specific test sessions and do not establish how the tools perform in every case.
+- Product features, sprint estimates and UI messages in this document are proposed design decisions. They have not yet been validated with the target segment.
+- The prototype should use fictional test data only. It should not process real payments or claim to provide accounting, tax or compliance approval.
 
 ---
-
-## 5. Competitive Insights Applied to the Product
-
-The Part B competitive teardown of Dext and Zoho Expense helped identify practical opportunities for a more trustworthy invoice-review experience.
-
-### Observation 1: Dext
-
-During testing, the invoice details initially showed a tax amount of ₹0.00. After manual correction, the tax amount was changed to ₹1,305. The History section recorded the correction.
-
-**Product implication:**
-
-The proposed product should make uncertain financial fields easier to identify and should preserve a clear record of AI-generated values and user corrections.
-
-### Observation 2: Zoho Expense
-
-During testing, Zoho Expense displayed a duplicate-expense warning and an uncategorized-expense warning. The review screen also allowed the user to inspect and edit expense information.
-
-**Product implication:**
-
-The proposed product should explain warnings clearly, highlight the affected fields, and guide users towards resolving issues before approval.
-
-### Opportunity
-
-Rather than focusing only on extracting invoice data, the proposed product will focus on making AI decisions understandable, verifiable, and correctable.
-
----
-
-## 6. Success Criteria for the First Release
-
-The MVP will be considered successful if:
-
-- Users can upload an invoice and review the extracted fields.
-- Important extracted values have visible supporting evidence.
-- Uncertain or mismatched fields are clearly highlighted.
-- Users can correct values without losing the original AI result.
-- Corrections are recorded in an audit history.
-- Irreversible financial actions require explicit human approval.
-
-The first release will prioritize user trust and reliable review over maximum automation.
-
-## Conclusion
-
-The product strategy is to build a focused AI invoice-review assistant for SMB Finance and Operations Managers. Instead of attempting to automate every financial workflow, the MVP will make invoice extraction easier to verify, errors easier to identify, and corrections easier to track.
-
-The central product principle is:
-
-**AI should make invoice processing faster, but users should remain in control of financial decisions.**
